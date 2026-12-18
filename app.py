@@ -9,6 +9,8 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 import matplotlib.pyplot as plt
+from streamlit_cookies_controller import CookieController
+controller = CookieController()
 
 # TAXA = taxa do plano do nutri (Básico ou Premium) - editada pelo admin em EDITAR TAXAS
 # Não existe mais taxa única. Consulta e acompanhamento usam a mesma taxa do plano.
@@ -462,14 +464,16 @@ if st.session_state.tela=="app_fechado":
     components.html("<script>window.close(); setTimeout(()=>{document.body.innerHTML='<h2 style=\"text-align:center;margin-top:100px\">App Fechado - Pode fechar esta aba</h2>'},500)</script>", height=0)
     st.stop()
 # ============ LOGIN PERSISTENTE ============
-if not st.session_state.user and "t" in st.query_params:
-    _token_url = st.query_params.get("t", "")
+_token_cookie = controller.get("eu_fitness_token")
+if not st.session_state.user and ("t" in st.query_params or _token_cookie):
+    _token_url = st.query_params.get("t", "") or _token_cookie
     if _token_url:
+        controller.set("eu_fitness_token", _token_url, max_age=60*60*24*365)
         _users_token = load("users")
         for _em, _dados in _users_token.items():
             if _dados.get("login_token") and _dados.get("login_token") == _token_url:
                 if _dados.get("status_conta") in ["expulso", "suspenso"]:
-                    st.query_params.clear()
+                    st.query_params.clear(); controller.remove("eu_fitness_token")
                     break
                 st.session_state.user = _em
                 st.session_state.hist_nav = []
