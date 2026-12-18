@@ -1743,6 +1743,8 @@ elif st.session_state.tela == "scanner":
             with st.spinner("Analisando seu prato..."):
                 resultado = calcular_com_ia(st.session_state.scanner_texto, foto_final)
                 if resultado:
+                    users[USER]["scanner_contagem"] = {"data": str(date.today()), "qtd": qtd_hoje + 1}
+                    save("users", users)
                     st.session_state.scanner_resultado = resultado
                     st.rerun()
                 else:
@@ -1809,8 +1811,6 @@ elif st.session_state.tela == "scanner":
                 save("users", users)
                 limpar_scanner()
                 st.success("Salvo! Já foi somado nas suas Metas Diárias de hoje.")
-                users[USER]["scanner_contagem"] = {"data": str(date.today()), "qtd": qtd_hoje + 1}
-                save("users", users)
                 st.rerun()
     st.stop()
 
