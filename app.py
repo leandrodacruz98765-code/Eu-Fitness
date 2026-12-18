@@ -466,10 +466,21 @@ if st.session_state.tela=="app_fechado":
     st.write("Obrigado por usar o EU, FITNESS!")
     components.html("<script>window.close(); setTimeout(()=>{document.body.innerHTML='<h2 style=\"text-align:center;margin-top:100px\">App Fechado - Pode fechar esta aba</h2>'},500)</script>", height=0)
     st.stop()
+def sair_da_conta():
+    _email_sair = st.session_state.get("user")
+    if _email_sair:
+        _users_sair = load("users")
+        if _email_sair in _users_sair and "login_token" in _users_sair[_email_sair]:
+            del _users_sair[_email_sair]["login_token"]
+            save("users", _users_sair)
+    st.session_state.user = None
+    st.session_state.saiu_agora = True
+    st.session_state.tela = "login"
+    st.query_params.clear()
+    controller.remove("eu_fitness_token")
 # ============ LOGIN PERSISTENTE ============
 _token_cookie = controller.get("eu_fitness_token")
-if not st.session_state.user and ("t" in st.query_params or _token_cookie):
-    _token_url = st.query_params.get("t", "") or _token_cookie
+if not st.session_state.user and not st.session_state.get("saiu_agora") and ("t" in st.query_params or _token_cookie):
     if _token_url:
         controller.set("eu_fitness_token", _token_url, max_age=60*60*24*365)
         _users_token = load("users")
@@ -545,6 +556,7 @@ if not st.session_state.user:
                     save("users", users)
                 st.query_params["t"] = users[email]["login_token"]
                 controller.set("eu_fitness_token", users[email]["login_token"], max_age=60*60*24*365)
+                st.session_state.saiu_agora = False
                 st.session_state.conta_suspensa_email=None
                 st.session_state.mostrar_suporte_login=False
                 ud=users[email]
@@ -1418,7 +1430,7 @@ if udata.get("tipo")=="cliente" and st.session_state.tela == "menu_principal":
         if st.button("🔒 FECHAR APP", use_container_width=True, key="w_fechar"):
             st.session_state.tela = "app_fechado"; st.rerun()
     if st.button("🚪 SAIR DA CONTA", use_container_width=True, key="w_sair"):
-        st.session_state.user = None; st.query_params.clear(); st.session_state.tela = "login_escolha"; st.session_state.hist_nav = []; st.rerun()
+        sair_da_conta(); st.session_state.tela = "login_escolha"; st.session_state.hist_nav = []; st.rerun()
     st.stop()
 
 # --- TELA DE BLOQUEIO ---
