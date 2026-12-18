@@ -461,6 +461,27 @@ if st.session_state.tela=="app_fechado":
     st.write("Obrigado por usar o EU, FITNESS!")
     components.html("<script>window.close(); setTimeout(()=>{document.body.innerHTML='<h2 style=\"text-align:center;margin-top:100px\">App Fechado - Pode fechar esta aba</h2>'},500)</script>", height=0)
     st.stop()
+# ============ LOGIN PERSISTENTE ============
+if not st.session_state.user and "t" in st.query_params:
+    _token_url = st.query_params.get("t", "")
+    if _token_url:
+        _users_token = load("users")
+        for _em, _dados in _users_token.items():
+            if _dados.get("login_token") and _dados.get("login_token") == _token_url:
+                if _dados.get("status_conta") in ["expulso", "suspenso"]:
+                    st.query_params.clear()
+                    break
+                st.session_state.user = _em
+                st.session_state.hist_nav = []
+                if is_admin(_em):
+                    st.session_state.tela = "admin_painel"
+                    st.session_state.mostrar_menu_admin = True
+                    st.session_state.admin_aba = None
+                elif _dados.get("tipo") == "nutricionista" and _dados.get("status_crn") == "pendente":
+                    st.session_state.tela = "crn_analise"
+                else:
+                    st.session_state.tela = "menu_principal"
+                break
 if not st.session_state.user:
     if st.session_state.tela=="login_escolha":
         st.title("EU, FITNESS")
@@ -511,6 +532,11 @@ if not st.session_state.user:
                         st.session_state.mostrar_suporte_login=True
                         st.rerun()
                 st.session_state.user=email
+                import secrets as _secrets_token
+                if not users[email].get("login_token"):
+                    users[email]["login_token"] = _secrets_token.token_urlsafe(32)
+                    save("users", users)
+                st.query_params["t"] = users[email]["login_token"]
                 st.session_state.conta_suspensa_email=None
                 st.session_state.mostrar_suporte_login=False
                 ud=users[email]
@@ -756,7 +782,7 @@ if is_admin(USER) and st.session_state.tela in ["admin_painel","menu_principal"]
             st.session_state.mostrar_menu_admin=False
             st.rerun()
         if st.button("SAIR DO ADMIN", use_container_width=True, key="menu_sair"):
-            st.session_state.user=None
+            st.session_state.user=None; st.query_params.clear()
             st.session_state.tela="login_escolha"
             st.session_state.mostrar_menu_admin=True
             st.session_state.admin_aba=None
@@ -1384,7 +1410,7 @@ if udata.get("tipo")=="cliente" and st.session_state.tela == "menu_principal":
         if st.button("🔒 FECHAR APP", use_container_width=True, key="w_fechar"):
             st.session_state.tela = "app_fechado"; st.rerun()
     if st.button("🚪 SAIR DA CONTA", use_container_width=True, key="w_sair"):
-        st.session_state.user = None; st.session_state.tela = "login_escolha"; st.session_state.hist_nav = []; st.rerun()
+        st.session_state.user = None; st.query_params.clear(); st.session_state.tela = "login_escolha"; st.session_state.hist_nav = []; st.rerun()
     st.stop()
 
 # --- TELA DE BLOQUEIO ---
