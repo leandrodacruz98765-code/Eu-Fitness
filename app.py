@@ -56,6 +56,24 @@ div[data-testid="stButton"] > button {border-radius:14px; font-weight:700; min-h
 .bloqueio-tela {background:#ffebee; border:2px solid #f44336; border-radius:16px; padding:30px; text-align:center; margin:20px 0}
 .saldo-neg {color:#d32f2f; font-weight:800; font-size:18px}
 .saldo-pos {color:#2e7d32; font-weight:800; font-size:18px}
+@media (max-width: 640px) {
+    div[data-testid="stHorizontalBlock"] {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+        flex: 1 1 calc(50% - 0.5rem) !important;
+        min-width: calc(50% - 0.5rem) !important;
+        width: calc(50% - 0.5rem) !important;
+    }
+    div[data-testid="stButton"] > button {
+        font-size: 13px !important;
+        padding: 0.4rem 0.2rem !important;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
