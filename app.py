@@ -78,7 +78,8 @@ def _sb_headers():
     k = st.secrets["SUPABASE_KEY"]
     return {"apikey": k, "Content-Type": "application/json"}
 
-def load(f):
+@st.cache_data(ttl=600, show_spinner=False)
+def _load_cached(f):
     try:
         url = st.secrets["SUPABASE_URL"].rstrip("/") + "/rest/v1/app_data"
         r = requests.get(url, headers=_sb_headers(), params={"key": f"eq.{f}", "select": "data"}, timeout=10)
@@ -86,32 +87,35 @@ def load(f):
         rows = r.json()
         if not rows:
             raise Exception("vazio")
-        data = rows[0]["data"]
-        if f=="planos_nutri":
-            if "gratis" in data:
-                data["basico"]={"valor":0,"taxa":data["gratis"].get("taxa",15),"nome":"Básico"}
-                del data["gratis"]
-            if "basico" not in data:
-                data["basico"]={"valor":0,"taxa":15,"nome":"Básico"}
-            if "premium" not in data:
-                data["premium"]={"valor":79.90,"taxa":8,"nome":"Premium"}
-            data["basico"]["nome"]="Básico"
-            data["basico"]["valor"]=0
-            save(f, data)
-        if f=="planos":
-            if "taxa_servico_pix" not in data:
-                data["taxa_servico_pix"]=1.99
-            if "taxa_servico_cartao" not in data:
-                data["taxa_servico_cartao"]=data.get("taxa_servico",4.99)
-            if "taxa_fixa_cartao" not in data:
-                data["taxa_fixa_cartao"]=0.40
-        return data
+        return rows[0]["data"]
     except:
         if f=="planos_nutri":
             return {"basico":{"valor":0,"taxa":15,"nome":"Básico"},"premium":{"valor":79.90,"taxa":8,"nome":"Premium"}}
         if f=="planos":
             return {"gratis":{"valor":0,"nome":"Gratuito"},"basico":{"valor":29.90,"nome":"Básico"},"premium":{"valor":59.90,"nome":"Premium"},"taxa_servico_pix":1.99,"taxa_servico_cartao":4.99,"taxa_fixa_cartao":0.40}
         return {} if f not in ["suporte","comunicados","estornos","multas","pagamentos","ajustes_saldo","saques"] else []
+
+def load(f):
+    import copy
+    data = copy.deepcopy(_load_cached(f))
+    if f=="planos_nutri":
+        if "gratis" in data:
+            data["basico"]={"valor":0,"taxa":data["gratis"].get("taxa",15),"nome":"Básico"}
+            del data["gratis"]
+        if "basico" not in data:
+            data["basico"]={"valor":0,"taxa":15,"nome":"Básico"}
+        if "premium" not in data:
+            data["premium"]={"valor":79.90,"taxa":8,"nome":"Premium"}
+        data["basico"]["nome"]="Básico"
+        data["basico"]["valor"]=0
+    if f=="planos":
+        if "taxa_servico_pix" not in data:
+            data["taxa_servico_pix"]=1.99
+        if "taxa_servico_cartao" not in data:
+            data["taxa_servico_cartao"]=data.get("taxa_servico",4.99)
+        if "taxa_fixa_cartao" not in data:
+            data["taxa_fixa_cartao"]=0.40
+    return data
 
 def save(f,d):
     try:
@@ -120,6 +124,7 @@ def save(f,d):
         h["Prefer"] = "resolution=merge-duplicates"
         r = requests.post(url, headers=h, json={"key": f, "data": d}, timeout=10)
         r.raise_for_status()
+        _load_cached.clear()
     except Exception as e:
         st.error(f"Erro ao salvar {f}: {e}")
 def salvar_snapshot_mensal(email, users_dict):
