@@ -76,7 +76,7 @@ os.makedirs("arquivos_msg", exist_ok=True)
 
 def _sb_headers():
     k = st.secrets["SUPABASE_KEY"]
-    return {"apikey": k, "Authorization": f"Bearer {k}", "Content-Type": "application/json"}
+    return {"apikey": k, "Content-Type": "application/json"}
 
 def load(f):
     try:
