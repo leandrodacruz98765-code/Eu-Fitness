@@ -480,10 +480,14 @@ def sair_da_conta():
     controller.remove("eu_fitness_token")
 # ============ LOGIN PERSISTENTE ============
 _token_cookie = controller.get("eu_fitness_token")
-if not st.session_state.user and not st.session_state.get("saiu_agora") and "t" not in st.query_params and not st.session_state.get("cookie_checado"):
-    st.session_state.cookie_checado = True
-    st.markdown("<div style='text-align:center; padding-top:120px; font-size:42px'>🏋️</div><div style='text-align:center; font-weight:700; color:#555'>Carregando...</div>", unsafe_allow_html=True)
-    st.stop()
+if not st.session_state.user and not st.session_state.get("saiu_agora"):
+    st.markdown("""
+    <style>
+    @keyframes aparecer_login { to { opacity: 1; } }
+    div[data-testid="stMainBlockContainer"] { opacity: 0; animation: aparecer_login 0.3s ease 0.8s forwards; }
+    </style>
+    <div style='text-align:center; padding-top:120px; font-size:42px'>🏋️</div>
+    """, unsafe_allow_html=True)
 if not st.session_state.user and not st.session_state.get("saiu_agora") and ("t" in st.query_params or _token_cookie):
     _token_url = st.query_params.get("t", "") or _token_cookie
     if _token_url:
