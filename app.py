@@ -479,12 +479,11 @@ def sair_da_conta():
     st.query_params.clear()
     controller.remove("eu_fitness_token")
 # ============ LOGIN PERSISTENTE ============
-_cookies = controller.getAll()
+_token_cookie = controller.get("eu_fitness_token")
 if not st.session_state.user and not st.session_state.get("saiu_agora") and "t" not in st.query_params and not st.session_state.get("cookie_checado"):
     st.session_state.cookie_checado = True
     st.markdown("<div style='text-align:center; padding-top:120px; font-size:42px'>🏋️</div><div style='text-align:center; font-weight:700; color:#555'>Carregando...</div>", unsafe_allow_html=True)
     st.stop()
-_token_cookie = (_cookies or {}).get("eu_fitness_token")
 if not st.session_state.user and not st.session_state.get("saiu_agora") and ("t" in st.query_params or _token_cookie):
     _token_url = st.query_params.get("t", "") or _token_cookie
     if _token_url:
