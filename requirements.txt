@@ -2,3 +2,4 @@ streamlit
 google-genai
 Pillow
 matplotlib
+streamlit-cookies-controller
