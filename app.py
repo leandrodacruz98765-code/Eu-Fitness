@@ -1598,7 +1598,7 @@ elif st.session_state.tela == "scanner":
         cont = {"data": str(date.today()), "qtd": 0}
     qtd_hoje = cont.get("qtd", 0)
     st.caption(f"Scanner hoje: {qtd_hoje}/{limite}" if plano_cli!="premium" else "Scanner ilimitado - Premium ⭐")
-    if qtd_hoje >= limite:
+    if qtd_hoje >= limite and not st.session_state.get("scanner_resultado"):
         st.error(f"Você já usou seus {limite} cálculos de hoje.")
         if st.button("⭐ Ver Planos"): navegar("assinatura_cliente"); st.rerun()
         st.stop()
