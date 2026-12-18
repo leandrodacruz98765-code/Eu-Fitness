@@ -98,8 +98,7 @@ def _sb_headers():
     k = st.secrets["SUPABASE_KEY"]
     return {"apikey": k, "Content-Type": "application/json"}
 
-@st.cache_data(ttl=600, show_spinner=False)
-def _load_cached(f):
+def _load_fresh(f):
     try:
         url = st.secrets["SUPABASE_URL"].rstrip("/") + "/rest/v1/app_data"
         r = requests.get(url, headers=_sb_headers(), params={"key": f"eq.{f}", "select": "data"}, timeout=10)
@@ -115,8 +114,12 @@ def _load_cached(f):
             return {"gratis":{"valor":0,"nome":"Gratuito"},"basico":{"valor":29.90,"nome":"Básico"},"premium":{"valor":59.90,"nome":"Premium"},"taxa_servico_pix":1.99,"taxa_servico_cartao":4.99,"taxa_fixa_cartao":0.40}
         return {} if f not in ["suporte","comunicados","estornos","multas","pagamentos","ajustes_saldo","saques"] else []
 
+_load_cached = st.cache_data(ttl=600, show_spinner=False)(_load_fresh)
+
 def load(f):
     import copy
+    if f == "users":
+        return copy.deepcopy(_load_fresh(f))
     data = copy.deepcopy(_load_cached(f))
     if f=="planos_nutri":
         if "gratis" in data:
@@ -541,6 +544,7 @@ if not st.session_state.user:
                     users[email]["login_token"] = _secrets_token.token_urlsafe(32)
                     save("users", users)
                 st.query_params["t"] = users[email]["login_token"]
+                controller.set("eu_fitness_token", users[email]["login_token"], max_age=60*60*24*365)
                 st.session_state.conta_suspensa_email=None
                 st.session_state.mostrar_suporte_login=False
                 ud=users[email]
