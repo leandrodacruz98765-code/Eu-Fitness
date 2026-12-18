@@ -481,6 +481,7 @@ def sair_da_conta():
 # ============ LOGIN PERSISTENTE ============
 _token_cookie = controller.get("eu_fitness_token")
 if not st.session_state.user and not st.session_state.get("saiu_agora") and ("t" in st.query_params or _token_cookie):
+    _token_url = st.query_params.get("t", "") or _token_cookie
     if _token_url:
         controller.set("eu_fitness_token", _token_url, max_age=60*60*24*365)
         _users_token = load("users")
