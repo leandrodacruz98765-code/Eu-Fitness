@@ -803,7 +803,7 @@ if is_admin(USER) and st.session_state.tela in ["admin_painel","menu_principal"]
             st.session_state.mostrar_menu_admin=False
             st.rerun()
         if st.button("SAIR DO ADMIN", use_container_width=True, key="menu_sair"):
-            st.session_state.user=None; st.query_params.clear()
+            sair_da_conta()
             st.session_state.tela="login_escolha"
             st.session_state.mostrar_menu_admin=True
             st.session_state.admin_aba=None
