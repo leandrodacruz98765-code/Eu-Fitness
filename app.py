@@ -318,15 +318,15 @@ TERMOS_TEXTO="""### TERMOS DE USO - EU, FITNESS
 try:
     _users_admin = load("users")
     _mudou_admin = False
+    _senha_admin = st.secrets.get("ADMIN_PASSWORD", "")
     for _em in ADMIN_EMAILS:
-        if _em not in _users_admin:
-            _users_admin[_em]={"tipo":"admin","nome":"Admin EU, FITNESS","cidade":"","celular":"","senha":"190385","plano":"gratis","foto_perfil":"","criado":str(date.today()),"status_crn":"aprovado","status_conta":"ativo","adimplente":True}
+        if _em and _em not in _users_admin and _senha_admin:
+            _users_admin[_em]={"tipo":"admin","nome":"Admin EU, FITNESS","cidade":"","celular":"","senha":_senha_admin,"plano":"gratis","foto_perfil":"","criado":str(date.today()),"status_crn":"aprovado","status_conta":"ativo","adimplente":True}
             _mudou_admin=True
-        else:
-            if _em=="leadmincruz@gmail.com" and _users_admin[_em].get("senha")!="190385":
-                _users_admin[_em]["senha"]="190385"
-                _users_admin[_em]["status_conta"]="ativo"
-                _mudou_admin=True
+        elif _em and _senha_admin and _users_admin.get(_em, {}).get("senha") != _senha_admin:
+            _users_admin[_em]["senha"]=_senha_admin
+            _users_admin[_em]["status_conta"]="ativo"
+            _mudou_admin=True
     if _mudou_admin:
         save("users", _users_admin)
 except:
