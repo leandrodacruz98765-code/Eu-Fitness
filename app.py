@@ -230,7 +230,7 @@ def get_ajustes_nutri(email_nutri):
     ajustes=load("ajustes_saldo")
     return [a for a in ajustes if a.get("nutri")==email_nutri]
 
-ADMIN_EMAILS=["leadmincruz@gmail.com"]
+ADMIN_EMAILS=[st.secrets.get("ADMIN_EMAIL", "")]
 def is_admin(email):
     return email in ADMIN_EMAILS
 # ============ PLANOS + BLOQUEIOS ============
